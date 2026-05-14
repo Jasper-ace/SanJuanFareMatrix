@@ -1,0 +1,52 @@
+name: san_juan_fare_matrix
+description: "San Juan Fare Matrix - Transportation fare management app for San Juan, La Union"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  
+  # HTTP requests
+  http: ^1.1.0
+  
+  # State management
+  provider: ^6.1.1
+  
+  # Local storage
+  shared_preferences: ^2.2.2
+  
+  # Navigation
+  go_router: ^13.2.0
+  
+  # UI components
+  flutter_svg: ^2.0.9
+  cached_network_image: ^3.3.0
+  
+  # QR Code
+  qr_flutter: ^4.1.0
+  # qr_code_scanner: ^1.0.1  # Temporarily disabled due to Android namespace issue
+  
+  # Animations
+  lottie: ^3.0.0
+  
+  # Utils
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
