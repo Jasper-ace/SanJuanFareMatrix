@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 
@@ -29,16 +30,23 @@ class AuthProvider with ChangeNotifier {
     try {
       final token = await _apiService.getToken();
       if (token != null) {
-        // Add timeout to prevent hanging
-        final response = await _apiService.getProfile().timeout(
-          const Duration(seconds: 5),
-          onTimeout: () {
-            throw Exception('Connection timeout');
-          },
-        );
-        if (response['success']) {
-          _user = User.fromJson(response['data']['user']);
+        // Check if token is still valid
+        final isValid = await _apiService.isTokenValid();
+        if (isValid) {
+          // Add timeout to prevent hanging
+          final response = await _apiService.getProfile().timeout(
+            const Duration(seconds: 5),
+            onTimeout: () {
+              throw Exception('Connection timeout');
+            },
+          );
+          if (response['success']) {
+            _user = User.fromJson(response['data']['user']);
+          } else {
+            await _apiService.removeToken();
+          }
         } else {
+          // Token expired, remove it
           await _apiService.removeToken();
         }
       }
@@ -125,6 +133,12 @@ class AuthProvider with ChangeNotifier {
     _setLoading(true);
     try {
       await _apiService.logout();
+
+      // Clear saved credentials on logout
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('saved_email');
+      await prefs.remove('saved_password');
+      await prefs.setBool('remember_credentials', false);
     } catch (e) {
       // Even if logout fails on server, clear local data
     } finally {

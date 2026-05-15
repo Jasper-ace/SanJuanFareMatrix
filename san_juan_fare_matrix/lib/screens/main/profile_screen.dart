@@ -407,7 +407,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       children: [
                         const Icon(
-                          Icons.directions_bus,
+                          Icons.airport_shuttle,
                           size: 48,
                           color: AppTheme.primaryColor,
                         ),

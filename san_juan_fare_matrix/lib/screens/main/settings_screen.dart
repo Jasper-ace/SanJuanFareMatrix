@@ -247,7 +247,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   children: [
                     const Icon(
-                      Icons.directions_bus,
+                      Icons.airport_shuttle,
                       size: 48,
                       color: AppTheme.primaryColor,
                     ),

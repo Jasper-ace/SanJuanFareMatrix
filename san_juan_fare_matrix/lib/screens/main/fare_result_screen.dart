@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import '../../providers/auth_provider.dart';
 import '../../config/theme.dart';
 
@@ -112,7 +111,7 @@ class FareResultScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               const Icon(
-                                Icons.directions_bus,
+                                Icons.airport_shuttle,
                                 color: AppTheme.primaryColor,
                                 size: 32,
                               ),
@@ -298,36 +297,76 @@ class FareResultScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // QR Code Card
+            // Payment Information Card
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
                     Text(
-                      'QR Code',
+                      'Payment Information',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Show this QR code to the conductor',
+                      'Present this fare information to the conductor',
                       style: TextStyle(color: AppTheme.textSecondaryColor),
                     ),
                     const SizedBox(height: 20),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Colors.grey.shade50,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade300),
                       ),
-                      child: QrImageView(
-                        data: _generateQRData(),
-                        version: QrVersions.auto,
-                        size: 200.0,
-                        backgroundColor: Colors.white,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Route:',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              Text('$origin → $destination'),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Passenger Type:',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              Text(
+                                _getPassengerTypeDisplay(
+                                  fareData!['passenger_type'] ?? 'regular',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Fare Amount:',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              Text(
+                                '₱${discountedFare.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -438,13 +477,6 @@ class FareResultScreen extends StatelessWidget {
       default:
         return 'Regular';
     }
-  }
-
-  String _generateQRData() {
-    final discountedFare =
-        double.tryParse(fareData!['discounted_fare']?.toString() ?? '0') ?? 0.0;
-    final passengerType = fareData!['passenger_type'] ?? 'regular';
-    return 'SJFM:$origin:$destination:${discountedFare.toStringAsFixed(2)}:$passengerType:${DateTime.now().millisecondsSinceEpoch}';
   }
 
   String _generateFareId() {

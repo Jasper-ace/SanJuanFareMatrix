@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String? selectedDestination;
   String selectedPassengerType = 'regular';
+  bool _isLoading = false;
 
   final List<Map<String, dynamic>> passengerTypes = [
     {
@@ -539,11 +540,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? 'Search fare from San Juan to $selectedDestination for $selectedPassengerType passenger'
                           : 'Search fare button. Please select a destination first.',
                       button: true,
-                      enabled: selectedDestination != null,
+                      enabled: selectedDestination != null && !_isLoading,
                       child: SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: selectedDestination != null
+                          onPressed: selectedDestination != null && !_isLoading
                               ? () => _searchFare()
                               : null,
                           style: ElevatedButton.styleFrom(
@@ -555,31 +556,45 @@ class _HomeScreenState extends State<HomeScreen> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            elevation: selectedDestination != null ? 2 : 0,
+                            elevation:
+                                selectedDestination != null && !_isLoading
+                                ? 2
+                                : 0,
                             minimumSize: const Size(double.infinity, 48),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.search,
-                                size: 20,
-                                color: selectedDestination != null
-                                    ? Colors.white
-                                    : Colors.grey.shade600,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                selectedDestination != null
-                                    ? 'Search Fare'
-                                    : 'Select Destination First',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                          child: _isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.search,
+                                      size: 20,
+                                      color: selectedDestination != null
+                                          ? Colors.white
+                                          : Colors.grey.shade600,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      selectedDestination != null
+                                          ? 'Search Fare'
+                                          : 'Select Destination First',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     ),
@@ -618,21 +633,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _QuickAccessCard(
-                            icon: Icons.qr_code_scanner,
-                            title: 'QR Scanner',
-                            description: 'Scan QR codes for quick access',
-                            color: Colors.orange,
-                            onTap: () => context.go('/qr-scanner'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _QuickAccessCard(
                             icon: Icons.info_outline,
                             title: 'About',
                             description: 'Learn more about the app',
                             color: Colors.green,
                             onTap: () => context.go('/about'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _QuickAccessCard(
+                            icon: Icons.search,
+                            title: 'Search',
+                            description: 'Advanced fare search',
+                            color: Colors.orange,
+                            onTap: () => context.go('/main/search'),
                           ),
                         ),
                       ],
@@ -906,16 +921,75 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _searchFare() {
+  Future<void> _searchFare() async {
     if (selectedDestination != null) {
-      context.go(
-        '/main/search',
-        extra: {
-          'origin': 'San Juan',
-          'destination': selectedDestination,
-          'passengerType': selectedPassengerType,
-        },
-      );
+      setState(() {
+        _isLoading = true;
+      });
+
+      final fareProvider = Provider.of<FareProvider>(context, listen: false);
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+      try {
+        Map<String, dynamic>? fareData;
+
+        if (authProvider.isAuthenticated) {
+          // Get discounted fare for authenticated user
+          fareData = await fareProvider.getDiscountedFare(
+            origin: 'San Juan',
+            destination: selectedDestination!,
+          );
+        } else {
+          // Get regular fare for non-authenticated user
+          final fare = await fareProvider.searchFares(
+            origin: 'San Juan',
+            destination: selectedDestination!,
+          );
+
+          if (fare != null) {
+            fareData = {
+              'route': {'origin': fare.origin, 'destination': fare.destination},
+              'regular_fare': fare.regularFare,
+              'discounted_fare': fare.regularFare,
+              'passenger_type': 'regular',
+              'discount_percentage': 0,
+            };
+          }
+        }
+
+        if (fareData != null && mounted) {
+          context.go(
+            '/fare-result',
+            extra: {
+              'origin': 'San Juan',
+              'destination': selectedDestination,
+              'fareData': fareData,
+            },
+          );
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(fareProvider.error ?? 'Route not found'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error: ${e.toString()}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
     }
   }
 

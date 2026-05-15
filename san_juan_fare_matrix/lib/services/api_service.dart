@@ -14,16 +14,52 @@ class ApiService {
     return prefs.getString('auth_token');
   }
 
-  // Save token
-  Future<void> saveToken(String token) async {
+  // Save token with remember me option
+  Future<void> saveToken(String token, {bool rememberMe = false}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('auth_token', token);
+    await prefs.setBool('remember_me', rememberMe);
+
+    // If remember me is enabled, save the token with a longer expiration
+    if (rememberMe) {
+      final expirationTime = DateTime.now().add(const Duration(days: 30));
+      await prefs.setString(
+        'token_expiration',
+        expirationTime.toIso8601String(),
+      );
+    } else {
+      // For regular login, set shorter expiration
+      final expirationTime = DateTime.now().add(const Duration(days: 1));
+      await prefs.setString(
+        'token_expiration',
+        expirationTime.toIso8601String(),
+      );
+    }
   }
 
-  // Remove token
+  // Check if token is still valid
+  Future<bool> isTokenValid() async {
+    final prefs = await SharedPreferences.getInstance();
+    final expirationString = prefs.getString('token_expiration');
+
+    if (expirationString == null) return false;
+
+    final expirationTime = DateTime.parse(expirationString);
+    return DateTime.now().isBefore(expirationTime);
+  }
+
+  // Get remember me status
+  Future<bool> getRememberMeStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('remember_me') ?? false;
+  }
+
+  // Remove token and related data
   Future<void> removeToken() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('auth_token');
+    await prefs.remove('remember_me');
+    await prefs.remove('token_expiration');
   }
 
   // Get headers with auth token
@@ -61,7 +97,7 @@ class ApiService {
     final data = jsonDecode(response.body);
 
     if (response.statusCode == 201 && data['success']) {
-      await saveToken(data['data']['token']);
+      await saveToken(data['data']['token'], rememberMe: false);
     }
 
     return data;
@@ -96,7 +132,7 @@ class ApiService {
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200 && data['success'] == true) {
-        await saveToken(data['data']['token']);
+        await saveToken(data['data']['token'], rememberMe: rememberMe);
       }
 
       return data;

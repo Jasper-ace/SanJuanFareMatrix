@@ -118,7 +118,7 @@ class AboutScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'San Juan serves as a major transportation hub with regular bus and jeepney '
+                      'San Juan serves as a major transportation hub with regular jeepney '
                       'services connecting to various destinations:',
                       style: TextStyle(fontSize: 16, height: 1.5),
                     ),
@@ -182,10 +182,10 @@ class AboutScreen extends StatelessWidget {
                       description: 'Keep track of your recent fare searches',
                     ),
                     _FeatureItem(
-                      icon: Icons.qr_code,
-                      title: 'QR Code Generation',
+                      icon: Icons.offline_bolt,
+                      title: 'Offline Access',
                       description:
-                          'Generate QR codes for easy fare verification',
+                          'Access fare information even without internet',
                     ),
                   ],
                 ),
@@ -242,7 +242,7 @@ class AboutScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     const Icon(
-                      Icons.directions_bus,
+                      Icons.airport_shuttle,
                       size: 48,
                       color: AppTheme.primaryColor,
                     ),

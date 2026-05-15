@@ -11,7 +11,6 @@ import '../screens/main/profile_screen.dart';
 import '../screens/main/settings_screen.dart';
 import '../screens/main/search_history_screen.dart';
 import '../screens/main/about_screen.dart';
-import '../screens/main/qr_scanner_screen.dart';
 
 class AppRouter {
   static GoRouter createRouter() {
@@ -84,10 +83,6 @@ class AppRouter {
         GoRoute(
           path: '/about',
           builder: (context, state) => const AboutScreen(),
-        ),
-        GoRoute(
-          path: '/qr-scanner',
-          builder: (context, state) => const QRScannerScreen(),
         ),
       ],
     );

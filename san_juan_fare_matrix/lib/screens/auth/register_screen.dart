@@ -118,16 +118,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ],
                         ),
                         const Spacer(),
+
                         // Lighthouse Icon
-                        const CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Colors.white,
-                          child: Icon(
-                            Icons.location_city,
-                            size: 35,
-                            color: Color(0xFF4682B4),
-                          ),
-                        ),
                         const SizedBox(height: 12),
                         const Text(
                           'Join San Juan',
@@ -251,7 +243,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                               ),
                               child: DropdownButtonFormField<String>(
-                                value: _selectedPassengerType,
+                                initialValue: _selectedPassengerType,
                                 decoration: const InputDecoration(
                                   prefixIcon: Icon(
                                     Icons.category_outlined,

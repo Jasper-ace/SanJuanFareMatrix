@@ -195,7 +195,7 @@ class _FareSearchScreenState extends State<FareSearchScreen> {
                         }
 
                         return DropdownButtonFormField<String>(
-                          value:
+                          initialValue:
                               availableDestinations.contains(
                                 _selectedDestination,
                               )

@@ -28,15 +28,12 @@ dependencies:
   flutter_svg: ^2.0.9
   cached_network_image: ^3.3.0
   
-  # QR Code
-  qr_flutter: ^4.1.0
-  # qr_code_scanner: ^1.0.1  # Temporarily disabled due to Android namespace issue
-  
   # Animations
   lottie: ^3.0.0
   
   # Utils
   intl: ^0.19.0
+  google_fonts: ^8.1.0
 
 dev_dependencies:
   flutter_test:

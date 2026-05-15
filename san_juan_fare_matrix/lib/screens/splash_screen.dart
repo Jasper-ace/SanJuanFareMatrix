@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../config/theme.dart';
+import '../providers/auth_provider.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -43,9 +45,18 @@ class _SplashScreenState extends State<SplashScreen>
     // Wait for animation to complete
     await Future.delayed(const Duration(seconds: 2));
 
-    // Skip auth check for now and go directly to login
-    // This ensures the app doesn't get stuck
-    if (mounted) {
+    if (!mounted) return;
+
+    // Check authentication status
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    await authProvider.checkAuthStatus();
+
+    if (!mounted) return;
+
+    // Navigate based on authentication status
+    if (authProvider.isAuthenticated) {
+      context.go('/main/home');
+    } else {
       context.go('/auth/login');
     }
   }
@@ -103,7 +114,7 @@ class _SplashScreenState extends State<SplashScreen>
                               ],
                             ),
                             child: const Icon(
-                              Icons.location_city,
+                              Icons.airport_shuttle,
                               size: 60,
                               color: AppTheme.primaryColor,
                             ),
